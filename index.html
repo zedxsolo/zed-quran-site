@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نور — القرآن والأذكار</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06302b;--card:#0b403a;--gold:#d9b25f;--ink:#f3ecd9;--dim:#a8bfb4}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 8l6 16 16 6-16 6-6 16-6-16-16-6 16-6z' fill='none' stroke='%23d9b25f' stroke-opacity='.09'/%3E%3C/svg%3E");color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:150px;line-height:1.7}
+header{max-width:520px;margin:20px auto 0;text-align:center;padding:60px 16px 0;border:2px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0/55% 55% 0 0;background:linear-gradient(#0f5248,transparent)}
+h1{font:700 64px 'Reem Kufi';color:var(--gold)}
+header svg{width:100%;display:block;margin-top:10px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:center;gap:6px;padding:10px;border-block:1px solid #d9b25f55;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid #d9b25f66;border-radius:10px;padding:8px 14px}
+button{cursor:pointer}button.on{background:var(--gold);color:var(--bg);font-weight:700}
+:focus-visible{outline:2px solid var(--ink)}
+main{max-width:760px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.tile{text-align:right;border-radius:30px 10px}
+.tile small{display:block;color:var(--dim)}
+.wide{width:100%}
+.q{font:28px/2.6 'Amiri Quran',serif;text-align:justify;border:3px double var(--gold);border-radius:24px;padding:20px;margin-top:12px;background:var(--card)}
+.q i{font:16px Tajawal;color:var(--gold);margin:0 6px}
+.z{background:var(--card);border-radius:30px 10px;padding:16px;margin-top:12px;border:1px solid #d9b25f44}
+.z p{font:22px/2.2 'Amiri Quran',serif}
+h2{font-family:'Reem Kufi';color:var(--gold);margin:14px 0 4px;text-align:center}
+footer{position:fixed;bottom:0;inset-inline:0;background:#042420;border-top:2px solid var(--gold);padding:8px 10px calc(8px + env(safe-area-inset-bottom));text-align:center}
+audio{width:100%;max-width:700px}
+figure svg{width:100%;border-radius:120px 120px 12px 12px;border:2px solid var(--gold)}
+figcaption{text-align:center}
+body.night{--bg:#141233;--card:#211d4a;--gold:#e6c27a;--dim:#b3aed6}
+body.paper{--bg:#f4ecd8;--card:#fffaf0;--gold:#7a5512;--ink:#2b2416;--dim:#6b5f45}
+body.night footer,body.paper footer{background:var(--card)}
+body.paper header{background:linear-gradient(#ead9ae,transparent)}
+body.night header{background:linear-gradient(#2e2866,transparent)}
+.tile{border-inline-start:4px solid var(--gold)}
+.th{display:flex;gap:8px;justify-content:center;padding:10px}
+</style>
+</head>
+<body>
+<header><h1>نور</h1><p>«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ»</p><div id="hero"></div></header>
+<div class="th"><button onclick="theme('')">زمردي</button><button onclick="theme('night')">ليلي</button><button onclick="theme('paper')">ورقي</button></div>
+<div id="net" class="z" style="max-width:728px;margin:0 auto 10px;text-align:center" hidden></div>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer><div id="now">اختر سورة للاستماع</div><audio id="au" controls preload="none"></audio></footer>
+<script>
+const $=id=>document.getElementById(id);
+const mosque=(sky,sun)=>`<svg viewBox="0 0 300 170" role="img" aria-label="رسم مسجد"><rect width="300" height="170" fill="${sky}"/><circle cx="240" cy="40" r="18" fill="${sun}"/><circle cx="249" cy="35" r="16" fill="${sky}"/><path fill="#021a17" d="M0 170V140h50V55l8-25 8 25v85h29v-35q0-30 55-55q55 25 55 55v35h29V55l8-25 8 25v85h50v30z"/><path stroke="#d9b25f" stroke-width="3" d="M150 50V32"/><path fill="#d9b25f" d="M135 170v-28q15-22 30 0v28z"/></svg>`;
+$('hero').innerHTML=mosque('#0f5248','#d9b25f');
+
+const surahs='الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس'.split(',').map((name,i)=>({number:i+1,name,numberOfAyahs:[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6][i],revelationType:[2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110].includes(i+1)?'Medinan':'Meccan'}));
+let reciters=[
+['مشاري العفاسي','https://server8.mp3quran.net/afs/'],
+['عبد الباسط عبد الصمد','https://server7.mp3quran.net/basit/'],
+['عبد الرحمن السديس','https://server11.mp3quran.net/sds/'],
+['محمود خليل الحصري','https://server13.mp3quran.net/husr/'],
+['محمد صديق المنشاوي','https://server10.mp3quran.net/minsh/'],
+['ماهر المعيقلي','https://server12.mp3quran.net/maher/'],
+['سعد الغامدي','https://server7.mp3quran.net/s_gmd/']].map(([name,server])=>({name,server}));
+let rec=reciters[0],cur=0;
+const au=$('au');
+function play(n){
+  if(rec.list&&!rec.list.includes(n)){$('now').textContent='هذه السورة غير متوفرة بصوت '+rec.name;return}
+  cur=n;au.src=rec.server+String(n).padStart(3,'0')+'.mp3';
+  $('now').textContent=(surahs[n-1]?.name||'سورة '+n)+' — '+rec.name;
+  au.play().catch(()=>{});
+}
+au.onended=()=>cur<114&&play(cur+1);
+au.onerror=()=>{if(au.src)$('now').innerHTML=`تعذّر تشغيل الصوت. <a style="color:var(--gold)" href="${au.src}" target="_blank" rel="noopener">افتح الملف الصوتي مباشرة</a>`};
+
+const picker=()=>`<select class="wide" aria-label="القارئ" onchange="rec=reciters[this.value];cur&&play(cur)">${reciters.map((r,i)=>`<option value="${i}" ${r===rec?'selected':''}>${r.name}</option>`).join('')}</select>`;
+const tiles=(list,fn)=>list.map(s=>`<button class="tile" onclick="${fn}(${s.number})">${s.number}. ${s.name}<small>${s.numberOfAyahs} آية، ${s.revelationType==='Meccan'?'مكية':'مدنية'}</small></button>`).join('');
+const plain=t=>t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/ٱ|أ|إ|آ/g,'ا');
+function filter(v){$('list').innerHTML=tiles(surahs.filter(s=>plain(s.name).includes(plain(v))||String(s.number)===v),'read')}
+const SOURCES=[
+ [n=>`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`,(d,n)=>d.data.ayahs.map((a,i)=>i||n===1||n===9?a.text:a.text.split(' ').slice(4).join(' '))],
+ [n=>`https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${n}`,d=>d.verses.map(v=>v.text_uthmani)],
+ [n=>`https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/chapters/${n}.json`,d=>d.verses.map(v=>v.text)]];
+async function getAyat(n){
+  if(window.QURAN)return window.QURAN[n-1];
+  try{const s=localStorage.getItem('s'+n);if(s)return JSON.parse(s)}catch{}
+  for(const [url,parse] of SOURCES){
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+    try{
+      const r=await fetch(url(n),{signal:ctl.signal});
+      if(!r.ok)continue;
+      const list=parse(await r.json(),n);
+      if(list.length!==surahs[n-1].numberOfAyahs)continue;
+      try{localStorage.setItem('s'+n,JSON.stringify(list))}catch{}
+      return list;
+    }catch{}finally{clearTimeout(t)}
+  }
+  return null;
+}
+async function read(n){
+  $('app').innerHTML=`<button onclick="show(0)">رجوع للفهرس</button> <button onclick="play(${n})">استمع للسورة</button><h2>سورة ${surahs[n-1].name}</h2>${picker()}<div id="txt" class="z">جاري التحميل…</div>`;
+  scrollTo(0,$('nav').offsetTop);
+  const box=$('txt'),list=await getAyat(n);
+  if(!list){box.innerHTML=`النص غير مدمج ولم ينجح التحميل. شغّل build.mjs مرة واحدة ثم افتح noor-full.html.<br><button onclick="read(${n})">أعد المحاولة</button>`;return}
+  box.className='q';
+  box.innerHTML=(n!==1&&n!==9?'<center>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</center>':'')+list.map((t,i)=>`${t}<i>﴿${(i+1).toLocaleString('ar-EG')}﴾</i>`).join(' ');
+}
+
+const kursi='اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ';
+const sayyid='اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ';
+const bism='بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ';
+const three='سورة الإخلاص والفلق والناس';
+const azkar={
+'أذكار الصباح':[[kursi,1],[three,3],['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',1],[sayyid,1],[bism,3],['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',100]],
+'أذكار المساء':[[kursi,1],[three,3],['أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',1],[sayyid,1],[bism,3],['أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',3]],
+'بعد الصلاة':[['أَسْتَغْفِرُ اللَّهَ',3],['اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',1],['سُبْحَانَ اللَّهِ',33],['الْحَمْدُ لِلَّهِ',33],['اللَّهُ أَكْبَرُ',33],['لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',1]],
+'أذكار النوم':[['بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',1],[kursi,1],[three,3],['سُبْحَانَ اللَّهِ',33],['الْحَمْدُ لِلَّهِ',33],['اللَّهُ أَكْبَرُ',34]]};
+function zikr(k){$('app').innerHTML=Object.keys(azkar).map(x=>`<button class="${x===k?'on':''}" onclick="zikr('${x}')">${x}</button>`).join(' ')+azkar[k].map(([t,c])=>`<div class="z"><p>${t}</p><button class="wide" data-c="${c}" onclick="if(this.dataset.c>0){this.textContent=--this.dataset.c||'تم ✓';navigator.vibrate&&navigator.vibrate(20)}">${c}</button></div>`).join('')}
+
+const tabs=['السور كاملة','الصوتيات','التلاوات','الأذكار','الصور'];
+async function show(i){
+  $('nav').innerHTML=tabs.map((t,j)=>`<button class="${i===j?'on':''}" onclick="show(${j})">${t}</button>`).join('');
+  const app=$('app');
+  if(i===3)return zikr('أذكار الصباح');
+  if(i===4){app.innerHTML=[['#123c5a','#f6e7b0','ليل هادئ'],['#8a4b3a','#ffd27a','وقت المغرب'],['#2b7a78','#fff3d0','نور الفجر']].map(([a,b,c])=>`<figure style="margin:16px 0">${mosque(a,b)}<figcaption>${c}</figcaption></figure>`).join('');return}
+  if(i===0)app.innerHTML=`<input class="wide" placeholder="ابحث باسم السورة أو رقمها" oninput="filter(this.value)"><div class="grid" id="list">${tiles(surahs,'read')}</div>`;
+  if(i===1)app.innerHTML=`<h2>اختر القارئ ثم السورة</h2>${picker()}<div class="grid">${tiles(surahs,'play')}</div>`;
+  if(i===2)app.innerHTML=`<h2>تلاوات مختارة</h2>${picker()}<div class="grid">${tiles([18,36,55,56,67,19,12,73].map(n=>surahs[n-1]),'play')}</div>`;
+}
+function theme(t){document.body.className=t;try{localStorage.setItem('theme',t)}catch{}}
+try{theme(localStorage.getItem('theme')||'')}catch{}
+show(0);
+fetch('https://mp3quran.net/api/v3/suwar?language=ar').catch(()=>{const b=$('net');b.hidden=false;b.textContent='لا يوجد اتصال من هذه الصفحة: الصوت لن يعمل. إذا كنت تفتحها من معاينة داخل تطبيق، نزّل الملف وافتحه في Chrome.'});
+fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>r.json()).then(d=>{
+  const all=d.reciters.map(r=>{const m=r.moshaf[0];return{name:r.name,server:m.server,list:m.surah_list.split(',').map(Number)}});
+  if(all.length){reciters=all;rec=all.find(r=>r.name.includes('العفاسي'))||all[0];document.querySelectorAll('select').forEach(s=>s.outerHTML=picker())}
+}).catch(()=>{});
+</script>
+</body>
+</html>
